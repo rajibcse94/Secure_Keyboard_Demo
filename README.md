@@ -3,16 +3,21 @@
 A pretend bank app with fake data and no internet permission. It shows how a financial app can hide a
 password or PIN while it is typed, and make a stolen password or PIN useless.
 
-**New in version 1.1**
+**New in version 1.2: protection even when the hacker already controls the phone**
 
-- **Log in without a password.** Your fingerprint or face unlocks a secret key inside the phone. Once this
-  is set up, the bank refuses the password, even the correct one.
-- **Pay without typing a PIN.** Blind customers who cannot use the keypad on Android 11 to 13 can approve
-  with a fingerprint or face.
-- **Each character is encrypted as it is pressed.** The app has no key that can open it again.
+- **Suspicious payments wait 24 hours.** Large payments to a new recipient, large payments without a PIN, and
+  every payment after the approving phone changes are held. You can cancel them.
+- **Limits.** At most $300 a day can leave at once when something is unusual, and $5,000 a day in total.
+- **Freeze my account.** One button stops all logins and payments. It works without logging in.
+- **Calls and remote control.** Payments wait until a phone call ends. Taps made by software are ignored,
+  and the app stops if USB debugging is on.
+- **Automatic logout** when you leave the app or do not use it for two minutes.
+- **Security alerts** list what happened on the account.
+
+Version 1.1 added login without a password, payment without typing a PIN, and encryption of each character.
 
 [See the demo](#see-the-demo) · [App screens](#app-screens) · [How the app works](#how-the-app-works) ·
-[What protects what](#what-protects-what) · [Limits](#limits) · [Ask for access](#ask-for-access)
+[What protects what](#what-protects-what) · [From every side](#from-every-side) · [Limits](#limits) · [Ask for access](#ask-for-access)
 
 > Never type a real password or PIN into this demo. Use only the fake PIN `482615`.
 
@@ -32,6 +37,7 @@ app, then a secure app.
 | Digit positions | Always the same | Shuffled every time |
 | Hacker's view of the screen | Everything | Black |
 | Needed to pay | PIN only | This phone and a fingerprint or face, with the PIN or without it |
+| Large payment to a stranger | Sent at once | Held for 24 hours, can be cancelled |
 
 **Try the simulation yourself:** open [preview.html](preview.html), press the download button
 at the top right of the file, then open the downloaded file in any browser.
@@ -49,9 +55,13 @@ phone. On a phone, the secure app is designed to block screenshots of itself.
 |---|---|---|
 | ![Home screen with a fake balance](images/app-home.png) | ![Payment form with buttons to continue with a PIN or without one](images/app-payment.png) | ![PIN screen with shuffled digits and three dots](images/app-pin.png) |
 
-| 7. Paid without typing a PIN | 8. Stolen password and PIN blocked |
+| 7. Paid without typing a PIN | 8. Eleven attacks stopped |
 |---|---|
-| ![Payment approved with no PIN typed or sent](images/app-no-pin.png) | ![Six attacks with the correct password and PIN, all blocked](images/app-attacks.png) |
+| ![Payment approved with no PIN typed or sent](images/app-no-pin.png) | ![Eleven attacks with the correct password and PIN, all stopped](images/app-attacks.png) |
+
+| 9. Large payment held | 10. Freeze the account | 11. Paused during a call |
+|---|---|---|
+| ![A payment of 4,000 dollars held for 24 hours with a cancel button](images/app-held.png) | ![Freeze screen with a Freeze now button](images/app-freeze.png) | ![Payment paused because the customer is on a call](images/app-paused.png) |
 
 The app also has an ordinary PIN screen with no protection, so you can compare. It uses the phone's
 normal keyboard, which is not in this picture.
@@ -66,8 +76,10 @@ normal keyboard, which is not in this picture.
 3. They type their PIN on a keypad that shuffles its digits and never lights up. Each digit is encrypted for
    the bank as it is pressed. Or they choose to pay without a PIN.
 4. They check the amount and recipient, and approve with a fingerprint or face.
-5. The bank accepts the payment only if the phone's own key and the approval match, and the PIN too if one
+5. The app stops if it sees signs of remote control or a phone call.
+6. The bank accepts the payment only if the phone's own key and the approval match, and the PIN too if one
    was used.
+7. The bank then sends it at once, or holds it for 24 hours if something is unusual.
 
 ## What protects what
 
@@ -83,13 +95,44 @@ normal keyboard, which is not in this picture.
 | Accessibility malware | Keys are hidden from all services | 11 to 13 |
 | Accessibility malware | Keys are readable only by declared accessibility tools | 14+ |
 | Someone recording or controlling the phone | The keypad does not open | Service check 12+, recording check 15+ |
+| A risk that starts while you are typing | What you typed is erased and the app stops | Displays 11+, calls 12+, services 13+, recording 15+ |
+| Remote control by software taps | Taps that did not come from the touchscreen are ignored | All |
+| Remote control from a computer | The keypad does not open while USB debugging is on | All |
+| Scammer on the phone with you | Payments wait until the call ends | All |
+| Accessibility malware reading other screens | Every screen is readable only by declared accessibility tools | 14+ |
+| Phone left unlocked | Logged out after two minutes, or when you leave the app | All |
+| Being tricked into a large payment | Held for 24 hours, can be cancelled | All |
+| Splitting a large payment into small ones | Small payments are added up | All |
+| New phone or fingerprint added by the hacker | Old approval key is cancelled, then every payment is held for 24 hours | All |
+| Guessing the password or PIN | Locked after 5 wrong passwords or 3 wrong PINs | All |
+| Phone stolen | Freeze the account | All |
 | Stolen password | Refused once login without a password is set up | All |
 | Stolen PIN | Bank also needs this phone's hardware key and a fresh fingerprint or face | All |
+
+## From every side
+
+| Who | What they try or need | What happens |
+|---|---|---|
+| Hacker watching the screen | Read the PIN or password | Black screen, nothing lights up, digits move |
+| Malware on the phone | Read keys, tap buttons, cover the screen | Screens hidden, software taps and covered taps ignored |
+| Hacker who knows everything | Pay with the correct PIN | Needs your phone and finger, then limits and the 24-hour hold |
+| Scammer on a call | Talk you into paying | Payments wait until the call ends, large ones are held |
+| Thief with your phone | Use the open app, add a fingerprint | Logged out, key cancelled, payments held, account frozen |
+| Honest customer | Pay a normal bill | Known recipients are paid at once, up to the daily limit |
+| Blind customer | Pay without the keypad | Fingerprint or face, small amounts at once |
+| Bank | Trust nothing the phone says | The bank side checks every rule again |
 
 ## Limits
 
 - This demo has not yet been checked on a real phone. Fingerprint or face approval, the hardware key and
   black screenshots still need that check.
+- **The payment rules are the strongest part, and they belong on the bank's server.** Here they run inside the
+  app, so they only show the idea. They are forgotten when the app closes and they trust the phone's clock.
+- **Some money can still be lost.** Up to $300 a day can leave at once, or up to $5,000 a day to recipients you
+  have paid before. A held payment is sent if nobody cancels it in 24 hours.
+- **Warning signs can be missed.** A computer or a rooted phone can fake finger taps, and before Android 15 the
+  app cannot tell that the screen is being recorded. It still asks Android to block the recording.
+- **Some honest people will be stopped,** such as those with USB debugging on or who are on a call.
 - On a rooted or fully compromised phone, no app can guarantee that typing stays hidden.
 - **Login without a password is a stand-in, not a real passkey.** It works in a similar way, but a real
   passkey needs the bank's own website and server
@@ -99,13 +142,13 @@ normal keyboard, which is not in this picture.
   log in and pay without it. They need a fingerprint or secure face unlock. This has not yet been tried
   with TalkBack on a real phone.
 - **Paying without a PIN is one check fewer.** Anyone whose fingerprint or face is saved on the phone could
-  approve. A real bank should let each customer choose, and could set a lower payment limit.
+  approve up to $300 a day at once. A real bank should let each customer choose.
 - **Password letters keep their usual places.** Only digits are shuffled. Logging in without a password
   avoids this.
 - **Encrypting each character shortens the risk but cannot remove it.** The character still exists for a
   moment while its key is pressed, and Android may leave small traces in memory.
 - A real bank must do the checking on its own server, check key attestation and device integrity, verify
-  identity before registering a phone, and have the whole design independently security tested.
+  identity before registering a phone, send alerts to another device, and have the whole design independently security tested.
 
 ## Ask for access
 
